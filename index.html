@@ -469,5 +469,32 @@ function tapBoy(){
   z-index: 20;
 }
  </style>
+ <div id="lyrics"></div>
+
+<script>
+const songPlayer = document.getElementById("music");
+const lyricsBox = document.getElementById("lyrics");
+
+const lyrics = [
+  { time: 0, text: "Wise men say…" },
+  { time: 5, text: "" }
+];
+
+function showLyrics() {
+  let line = "";
+
+  for (const lyric of lyrics) {
+    if (songPlayer.currentTime >= lyric.time) {
+      line = lyric.text;
+    }
+  }
+
+  lyricsBox.textContent = songPlayer.paused ? "" : line;
+}
+
+songPlayer.addEventListener("playing", showLyrics);
+songPlayer.addEventListener("timeupdate", showLyrics);
+songPlayer.addEventListener("pause", showLyrics);
+</script>
 </body>
 </html>
