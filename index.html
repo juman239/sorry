@@ -429,25 +429,25 @@ function tapBoy(){
  }
 }
 </script>
- <audio id="bgMusic" autoplay loop>
-    <source src="song.mp3" type="audio/mpeg">
-</audio>
+ <script>
+(() => {
+  const player = document.getElementById("music");
 
-<script>
-const music = document.getElementById("bgMusic");
+  player.src = "./Song.mp3";
+  player.volume = 0.5;
+  player.autoplay = true;
+  player.loop = true;
 
-music.volume = 0.5;
+  function playSong() {
+    player.play().catch(() => {});
+  }
 
-function startMusic() {
-    music.play().catch(() => {});
-}
+  document.addEventListener("click", playSong, {
+    once: true
+  });
 
-music.addEventListener("playing", () => {
-    document.removeEventListener("click", startMusic);
-});
-
-document.addEventListener("click", startMusic);
-startMusic();
-</script>
+  playSong();
+})();
+ </script>
 </body>
 </html>
