@@ -1,94 +1,433 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Our Daily Pages</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lora:wght@400;500&display=swap" rel="stylesheet">
-    <style>
-        body {
-            background-color: #fdfaf5; 
-            background-image: url('https://www.transparenttextures.com/patterns/p6.png');
-        }
-        .font-title { font-family: 'Playfair Display', serif; }
-        .font-body { font-family: 'Lora', serif; }
-        .polaroid {
-            background: white;
-            padding: 10px 10px 40px 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08);
-            transform: rotate(-2deg);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        .polaroid:hover {
-            transform: rotate(0deg) scale(1.02);
-            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
-        }
-        .polaroid-alt { transform: rotate(3deg); }
-        .flower-main { fill: #fecdd3; } 
-        .flower-accent { fill: #fda4af; } 
-        .flower-stem { fill: #059669; } 
-    </style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#11182e;
+ font-family:Arial,sans-serif;
+ color:white;
+ overflow:hidden;
+}
+#world{
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100%;
+}
+#boy,#girl{
+ transform-box:fill-box;
+ transform-origin:bottom center;
+ animation:breathe 3s infinite alternate ease-in-out;
+}
+@keyframes breathe{
+ to{transform:rotate(1deg) scaleY(1.008)}
+}
+#boy{cursor:pointer;touch-action:manipulation}
+#boy.bounce{animation:bounce .4s}
+@keyframes bounce{
+ 50%{transform:translateY(-12px) rotate(-4deg)}
+}
+.eyes{
+ transform-box:fill-box;
+ transform-origin:center;
+ animation:blink 5s infinite;
+}
+@keyframes blink{
+ 0%,46%,50%,100%{transform:scaleY(1)}
+ 48%{transform:scaleY(.1)}
+}
+.scarf{
+ transform-box:fill-box;
+ transform-origin:left center;
+ animation:wind 2s infinite alternate;
+}
+@keyframes wind{
+ to{transform:rotate(-8deg)}
+}
+.flake{
+ position:fixed;
+ top:-40px;
+ pointer-events:none;
+ animation:fall linear infinite;
+ color:#fff;
+}
+@keyframes fall{
+ to{transform:translate(40px,115vh)}
+}
+#message{
+ position:fixed;
+ bottom:5%;
+ width:100%;
+ text-align:center;
+ text-shadow:0 2px 8px #000;
+ pointer-events:none;
+}
+#controls{
+ position:fixed;
+ top:15px;
+ left:15px;
+ z-index:5;
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+}
+button,label{
+ background:#ffffff22;
+ color:white;
+ padding:10px 15px;
+ border:1px solid #ffffff44;
+ border-radius:20px;
+ font-size:12px;
+}
+#ending{
+ position:fixed;
+ inset:0;
+ z-index:10;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ background:linear-gradient(#ffe5ef,#f89ac0);
+ color:#ad285d;
+ opacity:0;
+ pointer-events:none;
+ transition:opacity 1.5s;
+ text-align:center;
+}
+#ending.show{
+ opacity:1;
+ pointer-events:auto;
+}
+h1{
+ font-size:clamp(35px,11vw,85px);
+ animation:pulse 1.8s infinite alternate;
+ text-shadow:0 0 25px white;
+}
+@keyframes pulse{
+ to{transform:scale(1.08)}
+}
+.heart{
+ position:absolute;
+ bottom:-40px;
+ width:22px;
+ height:22px;
+ background:#e95591;
+ transform:rotate(45deg);
+ animation:rise linear infinite;
+}
+.heart:before,.heart:after{
+ content:"";
+ position:absolute;
+ width:22px;
+ height:22px;
+ border-radius:50%;
+ background:inherit;
+}
+.heart:before{left:-11px}
+.heart:after{top:-11px}
+@keyframes rise{
+ to{transform:translateY(-120vh) rotate(45deg)}
+}
+</style>
 </head>
-<body class="min-h-screen text-gray-800 font-body p-4 md:p-8">
-    <div class="max-w-3xl mx-auto">
-        
-        <header class="text-center mb-12 mt-8">
-            <h1 class="text-4xl md:text-5xl font-title text-rose-800 mb-3">Daily Short Story</h1>
-            <p class="text-gray-500 italic">A new chapter, every single day.</p>
-        </header>
+<body>
 
-        <article class="bg-white rounded-sm shadow-md p-8 md:p-12 mb-16 relative">
-            <svg class="absolute top-2 left-2 w-16 h-16 opacity-80 pointer-events-none" viewBox="0 0 100 100">
-                <path class="flower-stem" d="M10,10 C20,30 40,30 50,20" stroke-width="2" fill="none"/>
-                <circle class="flower-main" cx="15" cy="15" r="10"/>
-                <circle class="flower-accent" cx="15" cy="15" r="4"/>
-                <path class="flower-stem" d="M30,10 C40,20 40,40 30,50" stroke-width="2" fill="none"/>
-                <circle class="flower-main" cx="35" cy="10" r="8"/>
-            </svg>
-            <svg class="absolute bottom-2 right-2 w-16 h-16 opacity-80 pointer-events-none" viewBox="0 0 100 100">
-                <path class="flower-stem" d="M90,90 C80,70 60,70 50,80" stroke-width="2" fill="none"/>
-                <circle class="flower-main" cx="85" cy="85" r="10"/>
-                <circle class="flower-accent" cx="85" cy="85" r="4"/>
-                <path class="flower-stem" d="M70,90 C60,80 60,60 70,50" stroke-width="2" fill="none"/>
-                <circle class="flower-main" cx="65" cy="90" r="8"/>
-            </svg>
-            
-            <h2 class="text-3xl font-title text-gray-900 mb-2 relative z-10">The Dumb Dog</h2>
-            <div class="text-sm text-gray-400 mb-8 uppercase tracking-widest relative z-10">May 25, 2026</div>
-            
-            <div class="max-w-none text-lg leading-relaxed text-gray-700 space-y-4 relative z-10">
-                
-                <p>This is paragraph one of today's story.</p>
-                
-                <p>This is paragraph two. Notice how each paragraph needs a 'p' tag around it so the computer knows to create a space between the lines.</p>
-                
-                <p>I love you.</p>
+<svg id="world" viewBox="0 0 400 700"
+preserveAspectRatio="xMidYMid slice">
 
-            </div>
-        </article>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1">
+  <stop stop-color="#10182f"/>
+  <stop offset="1" stop-color="#68617d"/>
+ </linearGradient>
+ <radialGradient id="light">
+  <stop stop-color="#ffe6a1" stop-opacity=".65"/>
+  <stop offset="1" stop-color="#ffe6a1" stop-opacity="0"/>
+ </radialGradient>
+ <linearGradient id="road" x2="0" y2="1">
+  <stop stop-color="#434553"/>
+  <stop offset="1" stop-color="#222735"/>
+ </linearGradient>
+</defs>
 
-        <h3 class="text-xl font-title text-rose-800 mb-6 border-b border-rose-200 pb-2">Previous Chapters</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 mb-12">
-            
-            <a href="#" class="polaroid block cursor-pointer group">
-                <div class="bg-gray-100 aspect-[4/3] w-full mb-3 flex items-center justify-center overflow-hidden relative">
-                    <img src="nitu.jfif" alt="Our first walk in the park" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                    <div class="absolute inset-0 ring-1 ring-black/5 rounded-sm pointer-events-none"></div>
-                </div>
-                <h4 class="font-title text-center text-gray-800 text-lg">A Walk in the Park</h4>
-                <p class="text-xs text-center text-gray-500 mt-1">May 24, 2026</p>
-            </a>
-            
-            <a href="#" class="polaroid polaroid-alt block cursor-pointer group">
-                <div class="bg-gray-100 aspect-[4/3] w-full mb-3 flex items-center justify-center overflow-hidden relative">
-                    <img src="https://via.placeholder.com/400x300.png?text=Our+Coffee+Date" alt="Coffee date and laughter" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                    <div class="absolute inset-0 ring-1 ring-black/5 rounded-sm pointer-events-none"></div>
-                </div>
-                <h4 class="font-title text-center text-gray-800 text-lg">Coffee and Silence</h4>
-                <p class="text-xs text-center text-gray-500 mt-1">May 23, 2026</p>
-            </a>
-        </div>
-    </div>
+<!-- Winter night sky -->
+<rect width="400" height="700" fill="url(#sky)"/>
+<circle cx="305" cy="95" r="31" fill="#fff1ce"/>
+<circle cx="317" cy="83" r="28" fill="#172039"/>
+<g id="stars"></g>
+
+<!-- Buildings in background -->
+<g id="buildings"></g>
+
+<!-- Snow-covered pavement -->
+<rect y="405" width="400" height="295" fill="url(#road)"/>
+<path d="M0 405 H400 V510 H0Z" fill="#9297a5"/>
+<path d="M0 405 H400 V418 H0Z" fill="#e1e7ee"/>
+<path d="M0 510 H400" stroke="#d6dce5" stroke-width="7"/>
+<path d="M0 610 H400" stroke="#b7bac3"
+stroke-width="3" stroke-dasharray="40 30"/>
+
+<!-- Streetlights -->
+<g id="lamps"></g>
+
+<!-- Shadows beneath feet -->
+<ellipse cx="150" cy="490" rx="35" ry="7" fill="#555765"/>
+<ellipse cx="250" cy="490" rx="35" ry="7" fill="#555765"/>
+
+<!-- Boy with umbrella -->
+<g id="boy" onclick="tapBoy()">
+
+ <!-- Umbrella -->
+ <path d="M65 282 Q200 112 335 282
+ Q300 260 265 282
+ Q232 260 200 282
+ Q165 260 132 282
+ Q98 260 65 282Z"
+ fill="#7698c7" stroke="#303a56" stroke-width="3"/>
+ <path d="M200 282 V405 Q200 420 188 412"
+ fill="none" stroke="#424554" stroke-width="4"/>
+
+ <!-- Legs and boots -->
+ <path d="M136 424 L133 479
+ M161 424 L164 479"
+ stroke="#344762" stroke-width="17"/>
+ <rect x="119" y="472" width="25" height="17" rx="5" fill="#493c38"/>
+ <rect x="155" y="472" width="25" height="17" rx="5" fill="#493c38"/>
+
+ <!-- Winter jacket -->
+ <rect x="120" y="354" width="58" height="82"
+ rx="17" fill="#648fc6" stroke="#344762" stroke-width="2"/>
+ <path d="M149 360 V434" stroke="#c3d8ed" stroke-width="2"/>
+ <path d="M128 405 H142 M157 405 H171"
+ stroke="#344762" stroke-width="3"/>
+
+ <!-- Arms -->
+ <path d="M123 370 L111 409 M174 370 L194 391"
+ fill="none" stroke="#648fc6" stroke-width="17"
+ stroke-linecap="round"/>
+ <circle cx="111" cy="412" r="8" fill="#e4bc9c"/>
+ <circle cx="196" cy="392" r="8" fill="#e4bc9c"/>
+
+ <!-- Head -->
+ <ellipse cx="149" cy="324" rx="25" ry="30"
+ fill="#f1c7a6"/>
+ <path d="M124 323 Q114 286 150 289
+ Q182 290 174 321
+ L158 307 Q140 323 124 323Z" fill="#493932"/>
+ <g class="eyes" fill="#40332e">
+  <ellipse cx="140" cy="325" rx="2.5" ry="3.5"/>
+  <ellipse cx="159" cy="325" rx="2.5" ry="3.5"/>
+ </g>
+ <path d="M133 319 L143 315 M155 315 L165 319
+ M142 340 Q149 335 156 340"
+ fill="none" stroke="#60473d" stroke-width="2"
+ stroke-linecap="round"/>
+
+ <!-- Scarf -->
+ <rect x="124" y="347" width="50" height="13" rx="5" fill="#e0b269"/>
+ <path class="scarf" d="M160 353 L181 370 L175 390 L157 363Z"
+ fill="#e0b269"/>
+</g>
+
+<!-- Girl in winter clothes -->
+<g id="girl">
+
+ <!-- Hair -->
+ <rect x="221" y="293" width="58" height="88"
+ rx="28" fill="#50362e"/>
+
+ <!-- Legs and boots -->
+ <path d="M237 425 L236 480
+ M263 425 L265 480"
+ stroke="#d6c0c7" stroke-width="13"/>
+ <rect x="223" y="472" width="24" height="17" rx="5" fill="#674c48"/>
+ <rect x="257" y="472" width="24" height="17" rx="5" fill="#674c48"/>
+
+ <!-- Winter coat -->
+ <path d="M230 352 Q250 344 270 352
+ L284 438 H216Z"
+ fill="#d88ba5" stroke="#9b5873" stroke-width="2"/>
+ <path d="M250 360 V435" stroke="#a95f7b" stroke-width="2"/>
+ <circle cx="255" cy="381" r="2" fill="#fff0df"/>
+ <circle cx="255" cy="395" r="2" fill="#fff0df"/>
+
+ <!-- Face -->
+ <ellipse cx="250" cy="324" rx="25" ry="29" fill="#f3cfb0"/>
+ <path d="M225 320 Q217 288 250 289
+ Q282 290 275 320
+ Q259 311 248 302 Q240 316 225 320Z"
+ fill="#50362e"/>
+ <g class="eyes" fill="#49352f">
+  <ellipse cx="241" cy="325" rx="2.5" ry="3.5"/>
+  <ellipse cx="259" cy="325" rx="2.5" ry="3.5"/>
+ </g>
+ <path d="M234 316 L244 320
+ M256 320 L266 316 M244 340 H256"
+ stroke="#60473d" stroke-width="2"
+ fill="none" stroke-linecap="round"/>
+
+ <!-- Crossed arms -->
+ <path d="M226 368 L264 394
+ M274 368 L236 394"
+ fill="none" stroke="#c47896"
+ stroke-width="14" stroke-linecap="round"/>
+
+ <!-- Scarf -->
+ <rect x="226" y="347" width="48" height="13" rx="5" fill="#f3dfd0"/>
+ <path class="scarf" d="M265 353 L286 368 L281 387 L262 363Z"
+ fill="#f3dfd0"/>
+</g>
+</svg>
+
+<div id="controls">
+ <label>
+  Select song
+  <input type="file" accept="audio/*"
+  hidden onchange="loadSong(event)">
+ </label>
+ <button onclick="music.play().catch(()=>{})">
+ Play music
+ </button>
+</div>
+
+<div id="message">
+ <h2>I'm really sorry...</h2>
+ <p id="count">Tap the boy: 0 / 5</p>
+</div>
+
+<div id="ending">
+ <h1>I LOVE YOU</h1>
+ <p>I'm sorry for hurting you.</p>
+ <p>Take all the time you need.</p>
+</div>
+
+<audio id="music" loop></audio>
+
+<script>
+const ns="http://www.w3.org/2000/svg";
+const music=document.getElementById("music");
+const boy=document.getElementById("boy");
+const ending=document.getElementById("ending");
+let taps=0;
+
+// Change this to the desired song time in seconds.
+const endingStart=0;
+
+function draw(parent,tag,attrs){
+ let e=document.createElementNS(ns,tag);
+ for(let k in attrs)e.setAttribute(k,attrs[k]);
+ document.getElementById(parent).appendChild(e);
+ return e;
+}
+
+// Stars
+for(let i=0;i<50;i++){
+ draw("stars","circle",{
+  cx:Math.random()*400,
+  cy:Math.random()*200,
+  r:Math.random()*1.5,
+  fill:"#fff",
+  opacity:.3+Math.random()*.7
+ });
+}
+
+// Buildings and glowing windows
+for(let i=0;i<8;i++){
+ let x=i*53;
+ let h=120+Math.random()*130;
+ let y=405-h;
+ draw("buildings","rect",{
+  x:x,y:y,width:49,height:h,
+  fill:i%2?"#292f45":"#34394f"
+ });
+ for(let a=0;a<3;a++){
+  for(let b=0;b<Math.floor(h/23);b++){
+   draw("buildings","rect",{
+    x:x+6+a*14,
+    y:y+12+b*23,
+    width:8,height:12,rx:1,
+    fill:Math.random()>.3?"#e6c58a":"#1d2538"
+   });
+  }
+ }
+}
+
+// Warm streetlights
+for(let x of [35,365]){
+ draw("lamps","circle",{
+  cx:x,cy:250,r:100,fill:"url(#light)"
+ });
+ draw("lamps","rect",{
+  x:x-3,y:250,width:6,height:190,
+  fill:"#34343c"
+ });
+ draw("lamps","path",{
+  d:`M${x-15} 250 L${x-9} 235
+     H${x+9} L${x+15} 250Z`,
+  fill:"#42434b"
+ });
+ draw("lamps","rect",{
+  x:x-9,y:250,width:18,height:16,
+  rx:3,fill:"#ffe3a0"
+ });
+}
+
+// Snow and falling SORRY words
+for(let i=0;i<65;i++){
+ let s=document.createElement("span");
+ s.className="flake";
+ s.textContent=i%4===0?"SORRY":"•";
+ s.style.left=Math.random()*100+"%";
+ s.style.fontSize=5+Math.random()*12+"px";
+ s.style.opacity=.3+Math.random()*.6;
+ s.style.animationDuration=6+Math.random()*10+"s";
+ s.style.animationDelay=-Math.random()*15+"s";
+ document.body.appendChild(s);
+}
+
+function loadSong(event){
+ let file=event.target.files[0];
+ if(!file)return;
+ music.src=URL.createObjectURL(file);
+ music.play().catch(()=>{});
+}
+
+function tapBoy(){
+ if(taps>=5)return;
+ taps++;
+ boy.classList.remove("bounce");
+ void boy.getBoundingClientRect();
+ boy.classList.add("bounce");
+ document.getElementById("count").textContent=
+ "Tap the boy: "+taps+" / 5";
+
+ if(taps===5){
+  if(music.src){
+   if(music.readyState>0){
+    music.currentTime=endingStart;
+   }
+   music.play().catch(()=>{});
+  }
+
+  setTimeout(()=>{
+   ending.classList.add("show");
+
+   for(let i=0;i<25;i++){
+    let h=document.createElement("div");
+    h.className="heart";
+    h.style.left=Math.random()*100+"%";
+    h.style.opacity=.2+Math.random()*.5;
+    h.style.animationDuration=5+Math.random()*8+"s";
+    h.style.animationDelay=-Math.random()*8+"s";
+    ending.appendChild(h);
+   }
+  },400);
+ }
+}
+</script>
 </body>
 </html>
