@@ -795,61 +795,31 @@ const frames={
 const still=document.createElement("canvas");
 const g=still.getContext("2d");
 
-function resize(){
 
- W=cv.width=still.width=innerWidth;
- H=cv.height=still.height=innerHeight;
+function resize() {
+  W = cv.width = still.width = innerWidth;
+  H = cv.height = still.height = innerHeight;
 
- S=Math.min(W*.40,H*.245);
+  const bw = bg.naturalWidth;
+  const bh = bg.naturalHeight;
 
- const w=Math.max(W*1.04,
- Math.min(W*1.96,H*1.78));
+  const scale = Math.max(W / bw, H / bh);
+  const w = bw * scale;
+  const h = bh * scale;
 
- const h=w*941/1672;
- const x=-Math.min(w*.048,w-W);
- const y=H*.807-h*.80;
+  const x = (W - w) / 2;
+  const y = H - h;
 
- Y=y+h*.804;
+  S = Math.min(W * .25, H * .17);
+  Y = Math.min(H - S * .08, y + h * .83);
 
- let sky=g.createLinearGradient(0,0,0,H);
- sky.addColorStop(0,"#090c25");
- sky.addColorStop(.5,"#182454");
- sky.addColorStop(1,"#11152e");
+  g.clearRect(0, 0, W, H);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(bg, x, y, w, h);
 
- g.fillStyle=sky;
- g.fillRect(0,0,W,H);
-
- const road=y+h*.839;
-
- g.imageSmoothingEnabled=false;
-
- g.drawImage(bg,0,0,1672,790,
- x,y,w,road-y);
-
- g.drawImage(bg,0,790,1672,151,
- x,road,w,H-road);
-
- if(y>0){
-
- let mist=g.createLinearGradient(
- 0,y,0,y+h*.17);
-
- mist.addColorStop(0,"#182454");
- mist.addColorStop(1,"#18245400");
-
- g.fillStyle=mist;
- g.fillRect(0,y-1,W,h*.17+2);
-
- for(let i=0;i<80;i++){
- g.fillStyle="#ffffff88";
- g.fillRect(Math.random()*W,
- Math.random()*y,1.5,1.5);
- }
-
- }
-
- c.imageSmoothingEnabled=false;
+  c.imageSmoothingEnabled = false;
 }
+
 
 function draw(key,i,x,y,flip=false){
 
