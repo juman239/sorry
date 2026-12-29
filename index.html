@@ -537,5 +537,578 @@ songPlayer.addEventListener("playing", showLyrics);
 songPlayer.addEventListener("timeupdate", showLyrics);
 songPlayer.addEventListener("pause", showLyrics);
 </script>
+ <style>
+#world,.flake,#message,#controls,#ending{
+ display:none!important;
+}
+#winter{
+ position:fixed;
+ inset:0;
+ overflow:hidden;
+ background:#101932;
+ font-family:monospace;
+}
+#winter canvas{
+ width:100%;
+ height:100%;
+ image-rendering:pixelated;
+ display:block;
+}
+#winter button{
+ cursor:pointer;
+ border-radius:3px;
+ font-family:monospace;
+ touch-action:manipulation;
+}
+#tapBoy{
+ position:absolute;
+ background:transparent;
+ border:none;
+ padding:0;
+ -webkit-tap-highlight-color:transparent;
+}
+#counter,#dialogue{
+ position:absolute;
+ left:50%;
+ transform:translateX(-50%);
+ text-align:center;
+ white-space:nowrap;
+ padding:12px;
+ font-size:14px;
+}
+#counter{
+ bottom:5%;
+ background:#111a35;
+ color:white;
+ border:2px solid #99a5cc;
+}
+#dialogue{
+ bottom:53%;
+ background:#fff1da;
+ color:#392332;
+ border:3px solid #392332;
+}
+#musicBtn,#fullBtn{
+ position:absolute;
+ top:15px;
+ background:#111a35;
+ border:2px solid #99a5cc;
+ color:white;
+ padding:10px;
+}
+#musicBtn{left:15px}
+#fullBtn{right:15px}
+#lyrics{
+ top:12%;
+ width:90%;
+ left:5%;
+ font-size:clamp(21px,6vw,38px);
+}
+#pinkScreen{
+ position:fixed;
+ inset:0;
+ background:#ffdae6;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ z-index:15;
+ color:#943957;
+}
+#pinkScreen[hidden],
+#winter [hidden]{
+ display:none!important;
+}
+#envelope{
+ background:transparent;
+ border:none;
+ color:#943957;
+ font-size:18px;
+}
+#envelope svg{
+ width:200px;
+ display:block;
+ margin-bottom:25px;
+ overflow:visible;
+}
+#flap{
+ transform-origin:50% 10%;
+ transition:transform .6s;
+}
+.opened #flap{
+ transform:scaleY(-1);
+}
+#paper{
+ width:85%;
+ max-width:400px;
+ background:#fff9ef;
+ padding:24px;
+ border:4px solid #b25476;
+ box-shadow:0 7px #d98ca7;
+ font-size:16px;
+ line-height:1.6;
+ max-height:68vh;
+ overflow:auto;
+ animation:paperUp 1s ease;
+}
+@keyframes paperUp{
+ from{
+  opacity:0;
+  transform:translateY(120px);
+ }
+ to{
+  opacity:1;
+  transform:translateY(0);
+ }
+}
+body.letterMode #lyrics{
+ color:#a93664;
+ font-size:18px;
+ text-shadow:none;
+ top:6%;
+}
+</style>
+
+<div id="winter">
+
+<canvas id="scene"></canvas>
+
+<button id="tapBoy"
+ aria-label="Tap the boy"></button>
+
+<div id="dialogue" hidden></div>
+
+<button id="counter">
+ Tap the boy · 0/5
+</button>
+
+<button id="musicBtn">
+ Play music
+</button>
+
+<button id="fullBtn">
+ Full screen
+</button>
+
+<div id="pinkScreen" hidden>
+
+<button id="envelope">
+
+<svg viewBox="0 0 64 42"
+ shape-rendering="crispEdges">
+
+<path fill="#9e4765"
+ d="M0 2H64V42H0Z"/>
+
+<path fill="#ffadc5"
+ d="M2 4H62V40H2Z"/>
+
+<path fill="#ffcad9"
+ d="M2 40L32 17L62 40Z"/>
+
+<g id="flap">
+
+<path fill="#a64965"
+ d="M0 2H64L32 29Z"/>
+
+<path fill="#ffe6eb"
+ d="M3 4H61L32 26Z"/>
+
+<path fill="#dc416a"
+ d="M25 20H27V18H31V20H33V18H37V20H39V25H37V27H35V29H33V31H31V29H29V27H27V25H25Z"/>
+
+</g>
+</svg>
+
+Open Letter
+
+</button>
+
+<div id="paper" hidden>
+
+<h2>For you</h2>
+
+<p>
+I made this because you matter to me.
+I am sorry for the times I hurt you
+and for not trusting you enough.
+</p>
+
+<p>
+I love you, and I want us to understand
+each other better. I hope we can make
+more happy memories together, with
+kindness, trust and respect.
+</p>
+
+<p>Thank you for being you.</p>
+
+<button onclick="location.reload()">
+ Replay
+</button>
+
+</div>
+</div>
+</div>
+ <script>
+(()=>{
+const $=id=>document.getElementById(id);
+
+const cv=$("scene");
+const c=cv.getContext("2d");
+const bg=new Image();
+const sp=new Image();
+
+bg.src="./background.png";
+sp.src="./sprites.png";
+
+const audio=$("music");
+const tap=$("tapBoy");
+const count=$("counter");
+const talk=$("dialogue");
+
+let W,H,S,Y;
+let N=0;
+let start=0;
+let hit=-10000;
+let last=0;
+let ready=false;
+
+document.querySelectorAll(".flake")
+.forEach(e=>e.remove());
+
+const snow=Array.from(
+ {length:120},
+ ()=>[Math.random(),Math.random(),Math.random()]
+);
+
+const frames={
+ idle:[[186,238,287,337,389],6,98],
+ girl:[[183,232,282,332,382],234,324],
+ walk:[[493,541,590,639,686,735,782,832,882],8,98],
+ step:[[496,544,592,642,689,738,786,836,884],242,324],
+ dance:[[504,551,604,650,701,748,795,840,886],121,201],
+ sway:[[201,260,328,399,464,529,595,659],344,427],
+ open:[[177,216,255,295,332,378,428],110,203]
+};
+
+const still=document.createElement("canvas");
+const g=still.getContext("2d");
+
+function resize(){
+
+ W=cv.width=still.width=innerWidth;
+ H=cv.height=still.height=innerHeight;
+
+ S=Math.min(W*.40,H*.245);
+
+ const w=Math.max(W*1.04,
+ Math.min(W*1.96,H*1.78));
+
+ const h=w*941/1672;
+ const x=-Math.min(w*.048,w-W);
+ const y=H*.807-h*.80;
+
+ Y=y+h*.804;
+
+ let sky=g.createLinearGradient(0,0,0,H);
+ sky.addColorStop(0,"#090c25");
+ sky.addColorStop(.5,"#182454");
+ sky.addColorStop(1,"#11152e");
+
+ g.fillStyle=sky;
+ g.fillRect(0,0,W,H);
+
+ const road=y+h*.839;
+
+ g.imageSmoothingEnabled=false;
+
+ g.drawImage(bg,0,0,1672,790,
+ x,y,w,road-y);
+
+ g.drawImage(bg,0,790,1672,151,
+ x,road,w,H-road);
+
+ if(y>0){
+
+ let mist=g.createLinearGradient(
+ 0,y,0,y+h*.17);
+
+ mist.addColorStop(0,"#182454");
+ mist.addColorStop(1,"#18245400");
+
+ g.fillStyle=mist;
+ g.fillRect(0,y-1,W,h*.17+2);
+
+ for(let i=0;i<80;i++){
+ g.fillStyle="#ffffff88";
+ g.fillRect(Math.random()*W,
+ Math.random()*y,1.5,1.5);
+ }
+
+ }
+
+ c.imageSmoothingEnabled=false;
+}
+
+function draw(key,i,x,y,flip=false){
+
+ const [a,b,d]=frames[key];
+ i=i%(a.length-1);
+
+ let w=a[i+1]-a[i];
+ let h=d-b;
+ let s=S/(key==="open"?80:h);
+
+ c.save();
+ c.translate(x,y);
+
+ if(flip)c.scale(-1,1);
+
+ c.drawImage(sp,
+ a[i]*2,b*2,w*2,h*2,
+ -w*s/2,-h*s,w*s,h*s);
+
+ c.restore();
+}
+
+function umbrella(x,y){
+
+ c.save();
+ c.translate(x,y);
+ c.scale(S/100,S/100);
+
+ c.fillStyle="#302037";
+ c.fillRect(-1,-124,2,68);
+
+ for(let i=-60;i<60;i+=3){
+
+ let top=-96-Math.round(
+ 24*Math.sqrt(1-(i/61)**2));
+
+ let h=-94-top-
+ Math.round(3*Math.cos(i*Math.PI/10));
+
+ c.fillStyle=[
+ "#6d334e","#ad4867","#e47b83",
+ "#c85f79","#ae4669","#853855"
+ ][Math.floor((i+60)/20)];
+
+ c.fillRect(i,top,3.6,h+2);
+
+ c.fillStyle="#ffcfbd";
+ c.fillRect(i,top,3.5,2);
+ }
+
+ c.restore();
+}
+
+function animate(now){
+
+ if(!$("pinkScreen").hidden)return;
+
+ requestAnimationFrame(animate);
+
+ if(now-last<31)return;
+ last=now;
+
+ let t=(now-start)/1000;
+ let dt=(now-hit)/1000;
+ let f=Math.floor(t*6);
+
+ let done=N===5;
+ let dance=done&&dt>.85;
+ let exit=done&&dt>9;
+
+ let gap=S*.37;
+ let center=W/2;
+
+ let approach=N===0?
+ Math.max(0,1-t/1.5):0;
+
+ if(done)
+ gap=S*(.37-.15*Math.min(1,dt));
+
+ if(dance)
+ center+=S*.043*Math.sin(dt*3.2);
+
+ if(exit){
+ center=W/2+(W/2+S)*
+ Math.min(1,(dt-9)/3);
+ gap=S*.16;
+ }
+
+ let bx=center-gap-approach*W*.19;
+ let gx=center+gap+approach*W*.19;
+
+ c.drawImage(still,0,0);
+
+ for(let x of [bx,gx]){
+ c.fillStyle="#0c102a88";
+ c.beginPath();
+ c.ellipse(x,Y,S*.26,S*.045,0,0,7);
+ c.fill();
+ }
+
+ let jump=dt<.38?
+ Math.sin(dt/.38*Math.PI)*S*.066:0;
+
+ if(dance)
+ umbrella(center,Y+S*.015*Math.sin(dt*3));
+
+ if(exit||approach>0){
+
+ draw("walk",f,bx,Y);
+ draw("step",f+3,gx,Y,!exit);
+
+ }else if(dance){
+
+ draw("dance",f,bx,Y);
+ draw("sway",f+2,gx,Y,true);
+
+ }else{
+
+ if(done)
+ draw("open",Math.min(5,
+ Math.floor(dt*8)),bx,Y-jump);
+
+ else
+ draw("idle",Math.floor(t*1.6),bx,Y-jump);
+
+ draw("girl",Math.floor(t*1.6),gx,Y,true);
+ }
+
+ for(let [x,y,z] of snow){
+
+ let r=1+z*2;
+
+ c.fillStyle=z>.5?
+ "#ffffffcc":"#d9ebff88";
+
+ c.fillRect(
+ W*x+S*.075*Math.sin(t+y*31),
+ H*((y+t*(.037+z*.081))%1),
+ r,r);
+ }
+
+ if(!done){
+
+ Object.assign(tap.style,{
+ left:(bx-S*.34)+"px",
+ top:(Y-S*1.1)+"px",
+ width:S*.68+"px",
+ height:S*1.2+"px"
+ });
+
+ }
+
+ if(done&&dt>12){
+ $("pinkScreen").hidden=false;
+ document.body.classList.add("letterMode");
+ }
+
+}
+
+const messages=[
+ "I should have listened.",
+ "I’m sorry I doubted you.",
+ "You deserved my trust.",
+ "Can we dance for a bit?"
+];
+
+tap.onclick=count.onclick=()=>{
+
+ if(!ready||N>=5)return;
+
+ hit=performance.now();
+ N++;
+
+ if(N<5){
+
+ talk.hidden=false;
+ talk.textContent=messages[N-1];
+ count.textContent="Tap the boy · "+N+"/5";
+
+ }else{
+
+ tap.hidden=true;
+ count.hidden=true;
+ talk.hidden=true;
+
+ }
+};
+
+$("envelope").onclick=()=>{
+
+ $("envelope").classList.add("opened");
+
+ setTimeout(()=>{
+ $("envelope").hidden=true;
+ $("paper").hidden=false;
+ },700);
+
+};
+
+$("fullBtn").onclick=async()=>{
+
+ try{
+
+ if(document.fullscreenElement)
+ await document.exitFullscreen();
+
+ else
+ await document.documentElement.requestFullscreen();
+
+ }catch{}
+
+};
+
+if(audio){
+
+ const btn=$("musicBtn");
+
+ function update(){
+ btn.textContent=audio.paused?
+ "Play music":"Pause music";
+ }
+
+ audio.addEventListener("playing",update);
+ audio.addEventListener("pause",update);
+
+ btn.onclick=()=>{
+
+ if(audio.paused){
+ audio.play().catch(()=>{});
+ }else{
+ audio.pause();
+ document.addEventListener(
+ "click",()=>audio.pause(),{once:true});
+ }
+
+ };
+
+ update();
+}
+
+Promise.all([bg.decode(),sp.decode()])
+.then(()=>{
+
+ resize();
+ window.addEventListener("resize",resize);
+
+ ready=true;
+ start=performance.now();
+
+ requestAnimationFrame(animate);
+
+}).catch(()=>{
+
+ talk.hidden=false;
+ talk.textContent="Check background.png and sprites.png";
+
+});
+
+})();
+ </script>
 </body>
 </html>
